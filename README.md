@@ -6,15 +6,14 @@ Hace falta un Mac con Apple Silicon (M1 o posterior).
 
 ## Instalar
 
-```sh
-brew install --cask davidbuenov/dbv-java-course/dbv-java-course
-```
-
-La app no está notarizada por Apple y macOS la bloquea la primera vez. Se permite con:
+Copia las dos líneas juntas en el Terminal:
 
 ```sh
+brew install --cask davidbuenov/dbv-java-course/dbv-java-course &&
 xattr -cr "/Applications/DBV Java desde Cero.app"
 ```
+
+La segunda hace falta porque la app no está notarizada por Apple y macOS la bloquea la primera vez.
 
 ## Actualizar y desinstalar
 
