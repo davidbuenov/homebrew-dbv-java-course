@@ -1,0 +1,37 @@
+# Instala el cask en un Mac limpio, como lo haría cualquiera, y la app se prueba a sí misma.
+name: probar
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  instalar:
+    runs-on: macos-latest # Apple Silicon
+    timeout-minutes: 15
+    env:
+      APP: /Applications/DBV Java desde Cero.app
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Instalar sin avisos de obsoleto
+        run: |
+          set -o pipefail
+          brew tap davidbuenov/dbv-java-course "$GITHUB_WORKSPACE"
+          brew install --cask davidbuenov/dbv-java-course/dbv-java-course 2>&1 | tee instalar.txt
+          ! grep -i deprecated instalar.txt
+      - name: La app instalada funciona
+        run: |
+          xattr -cr "$APP"
+          "$APP/Contents/MacOS/dbv-java-course" --autoprueba "$RUNNER_TEMP/autoprueba.json"
+          cat "$RUNNER_TEMP/autoprueba.json"
+          grep -q '"ok": true' "$RUNNER_TEMP/autoprueba.json"
+      - name: Desinstalar no deja la app
+        run: |
+          brew uninstall --cask dbv-java-course
+          test ! -e "$APP"
